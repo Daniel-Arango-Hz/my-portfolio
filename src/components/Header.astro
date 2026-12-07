@@ -1,9 +1,11 @@
 ---
+const { basePath = '' } = Astro.props;
+const sectionHref = (section: string) => `${basePath}#${section}`;
 ---
 
 <header class="fixed w-full bg-card/80 backdrop-blur-md border-b border-border z-50 transition-colors duration-300">
   <nav class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-    <a href="#" class="text-2xl font-bold gradient-text font-mono">
+    <a href={basePath || '#'} class="text-2xl font-bold gradient-text font-mono">
       &lt;DA/&gt;
     </a>
     
@@ -29,19 +31,19 @@
     </div>
     
     <ul id="navMenu" class="fixed lg:relative top-0 lg:top-0 left-0 lg:left-auto w-full lg:w-auto h-screen lg:h-auto bg-card/95 lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none flex-col lg:flex-row flex gap-8 py-8 lg:py-0 px-4 lg:px-0 -translate-x-full lg:translate-x-0 transition-all duration-300 ease-in-out pointer-events-none lg:pointer-events-auto opacity-0 lg:opacity-100 z-40">
-      <li><a href="#about" class="text-muted-foreground hover:text-cyan-400 transition-colors duration-300 block py-2 lg:py-0 text-lg lg:text-base relative group">
+      <li><a href={sectionHref('about')} class="text-muted-foreground hover:text-cyan-400 transition-colors duration-300 block py-2 lg:py-0 text-lg lg:text-base relative group">
         Sobre mí
         <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-cyan-400 transition-all duration-300 group-hover:w-full"></span>
       </a></li>
-      <li><a href="#skills" class="text-muted-foreground hover:text-cyan-400 transition-colors duration-300 block py-2 lg:py-0 text-lg lg:text-base relative group">
+      <li><a href={sectionHref('skills')} class="text-muted-foreground hover:text-cyan-400 transition-colors duration-300 block py-2 lg:py-0 text-lg lg:text-base relative group">
         Habilidades
         <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-cyan-400 transition-all duration-300 group-hover:w-full"></span>
       </a></li>
-      <li><a href="#projects" class="text-muted-foreground hover:text-cyan-400 transition-colors duration-300 block py-2 lg:py-0 text-lg lg:text-base relative group">
+      <li><a href={sectionHref('projects')} class="text-muted-foreground hover:text-cyan-400 transition-colors duration-300 block py-2 lg:py-0 text-lg lg:text-base relative group">
         Proyectos
         <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-cyan-400 transition-all duration-300 group-hover:w-full"></span>
       </a></li>
-      <li><a href="#contact" class="text-muted-foreground hover:text-cyan-400 transition-colors duration-300 block py-2 lg:py-0 text-lg lg:text-base relative group">
+      <li><a href={sectionHref('contact')} class="text-muted-foreground hover:text-cyan-400 transition-colors duration-300 block py-2 lg:py-0 text-lg lg:text-base relative group">
         Contacto
         <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-cyan-400 transition-all duration-300 group-hover:w-full"></span>
       </a></li>
