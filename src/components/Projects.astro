@@ -5,6 +5,8 @@ const projects = [
     name: 'Eficacia',
     type: 'WEB Testing',
     image: '/images/eficacia.png',
+    imageWidth: 1406,
+    imageHeight: 768,
     imageFit: 'cover',
     description:
       'Sistema para la gestión de productos que permite realizar pedidos y administrar los procesos de diferentes marcas reconocidas en almacenes. Validé los módulos web, realicé pruebas funcionales, de regresión y exploratorias, reporté los casos encontrados y hice seguimiento a cada incidencia.',
@@ -15,6 +17,8 @@ const projects = [
     name: 'API',
     type: 'API Testing',
     image: '/images/postman-proyect.png',
+    imageWidth: 1640,
+    imageHeight: 924,
     imageFit: 'contain',
     description:
       'Validé las API de los sistemas a los que se les realizaba QA, asegurando su seguridad y verificando que la información recibida y enviada en cada endpoint fuera correcta. Analicé las respuestas, los códigos de estado y los datos de las APIs para reportar inconsistencias.',
@@ -25,6 +29,8 @@ const projects = [
     name: 'Track y PROQC',
     type: 'Mobile Testing',
     image: '/images/movile.png',
+    imageWidth: 1562,
+    imageHeight: 1039,
     imageFit: 'contain',
     description:
       'Realicé pruebas en aplicaciones móviles de Eficacia, Track y PROQC. Eficacia gestiona productos, Track administra flotas para el transporte de productos del campo y PROQC controla el empaquetado de productos en empresas. Utilicé Android Studio y dispositivos reales, aplicando buenas prácticas de testing sobre aplicaciones móviles nativas. Identifiqué y reporté bugs y defectos en Azure.',
@@ -33,23 +39,28 @@ const projects = [
   {
     number: '04',
     name: 'Automatización',
-    type: 'API Testing Automated',
+    type: 'Automatización E2E con Python + Selenium',
     image: '/images/assesment.png',
+    imageWidth: 2870,
+    imageHeight: 1552,
     imageFit: 'contain',
     github: 'https://github.com/Daniel-Arango-Hz/thehigher-automation-test.git',
     description:
       'Automaticé pruebas para validar los assessments de la plataforma, cubriendo distintos tipos de pruebas y perfiles de usuario. Identifiqué y resolví desafíos técnicos, aplicando buenas prácticas de QA para garantizar la integridad de las pruebas.',
-    tags: ['Python', 'Selenium', 'Automatización API', 'Assessments', 'Pruebas por usuario'],
+    tags: ['Python', 'Selenium', 'Pruebas E2E', 'Automatización web', 'Assessments'],
   },
   {
     number: '05',
     name: 'Copilot + MCP',
     type: 'Web Testing Automatizado',
     image: '/images/mcp.png',
+    imageWidth: 1344,
+    imageHeight: 756,
     imageFit: 'contain',
     description:
-      'Integré Copilot con MCP para apoyar el aseguramiento de calidad de los proyectos. Validé los flujos funcionales y los diseños de las aplicaciones mediante pruebas E2E, comprobando que la experiencia y el comportamiento cumplieran con lo esperado.',
-    tags: ['Copilot', 'MCP', 'Pruebas E2E', 'Flujos funcionales', 'Validación de diseño']  },
+      'Implementé y adapté un MCP de código abierto a las necesidades de la empresa para integrarlo con Copilot en pruebas E2E. Validé los flujos funcionales y los diseños de las aplicaciones para comprobar que la experiencia y el comportamiento cumplieran con lo esperado.',
+    tags: ['Copilot', 'MCP adaptado', 'Pruebas E2E', 'Flujos funcionales', 'Validación de diseño'],
+  },
 ];
 ---
 
@@ -65,14 +76,13 @@ const projects = [
       {projects.map((project, index) => (
         <article class={`project-card ${index % 2 === 1 ? 'project-card-reverse' : ''}`}>
           <div class="project-preview">
-            <span class="preview-line" aria-hidden="true"></span>
-            <span class="preview-dot preview-dot-top" aria-hidden="true"></span>
-            <span class="preview-dot preview-dot-bottom" aria-hidden="true"></span>
             <div class="project-image-wrap">
               <img
                 src={project.image}
                 alt={`Vista previa de ${project.name}`}
                 loading="lazy"
+                width={project.imageWidth}
+                height={project.imageHeight}
                 class={`project-image project-image-${project.imageFit}`}
               />
             </div>
@@ -93,7 +103,7 @@ const projects = [
                 rel="noopener noreferrer"
                 aria-label="Abrir repositorio del proyecto en GitHub"
               >
-                <img src="/images/github.png" alt="" aria-hidden="true" />
+                <img src="/images/github.png" alt="" aria-hidden="true" width="288" height="288" loading="lazy" />
                 <span>Ver repositorio</span>
               </a>
             )}
@@ -202,37 +212,6 @@ const projects = [
     margin: auto;
   }
 
-  .preview-line {
-    display: none;
-    position: absolute;
-    left: 53%;
-    top: 14%;
-    bottom: 14%;
-    width: 3px;
-    border-radius: 999px;
-    background: #ff4d55;
-  }
-
-  .preview-dot {
-    display: none;
-    position: absolute;
-    left: calc(53% - 8px);
-    width: 18px;
-    height: 18px;
-    border: 3px solid #ff4d55;
-    border-radius: 999px;
-    background: #fff;
-    z-index: 2;
-  }
-
-  .preview-dot-top {
-    top: calc(14% - 8px);
-  }
-
-  .preview-dot-bottom {
-    bottom: calc(14% - 8px);
-  }
-
   .project-info {
     min-height: 280px;
     margin: 0 -32px 0 0;
@@ -274,6 +253,10 @@ const projects = [
     text-align: left;
     font-size: clamp(1.8rem, 3vw, 3.2rem);
     line-height: 1;
+    color: #0e7490;
+  }
+
+  [data-theme="dark"] .project-info h3 {
     color: #38bdf8;
   }
 
@@ -301,6 +284,10 @@ const projects = [
     background: rgba(56, 189, 248, 0.08);
     font-size: 0.82rem;
     font-weight: 700;
+    color: #0e7490;
+  }
+
+  [data-theme="dark"] .project-tags span {
     color: #7dd3fc;
   }
 
@@ -310,13 +297,21 @@ const projects = [
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: #0ea5e9;
+    color: #0e7490;
     font-weight: 600;
     transition: color 0.2s ease;
   }
 
   .project-repo-link:hover {
-    color: #0284c7;
+    color: #155e75;
+  }
+
+  [data-theme="dark"] .project-repo-link {
+    color: #38bdf8;
+  }
+
+  [data-theme="dark"] .project-repo-link:hover {
+    color: #7dd3fc;
   }
 
   .project-repo-link img {
@@ -384,14 +379,6 @@ const projects = [
     .project-image-wrap {
       width: 100%;
       right: 0;
-    }
-
-    .preview-line {
-      left: 43%;
-    }
-
-    .preview-dot {
-      left: calc(43% - 8px);
     }
 
     .project-overline,

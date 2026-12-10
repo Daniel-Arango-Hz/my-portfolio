@@ -1,5 +1,6 @@
 ---
 const { title, description = "Portafolio QA de Daniel Arango" } = Astro.props;
+const pageTitle = `${title} | QA Tester`;
 ---
 
 <!DOCTYPE html>
@@ -7,8 +8,16 @@ const { title, description = "Portafolio QA de Daniel Arango" } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>{title} | QA Tester</title>
-      <meta name="description" content={description}>
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:site_name" content="Daniel Arango" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -65,6 +74,17 @@ const { title, description = "Portafolio QA de Daniel Arango" } = Astro.props;
     --border: 30 41 59;
     --muted: 30 41 59;
     --muted-foreground: 148 163 184;
+  }
+
+  html[data-theme="light"] .text-cyan-400,
+  html[data-theme="light"] .text-cyan-500,
+  html[data-theme="light"] [class~="hover:text-cyan-400"]:hover,
+  html[data-theme="light"] [class~="hover:text-cyan-500"]:hover {
+    color: #0e7490;
+  }
+
+  html[data-theme="light"] .gradient-text {
+    background-image: linear-gradient(135deg, #0369a1, #0e7490);
   }
 
   * {

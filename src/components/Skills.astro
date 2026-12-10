@@ -95,7 +95,7 @@ const skillGroups = [
           <div class="flex items-center gap-4 mb-6">
             <div class={`w-12 h-12 shrink-0 bg-gradient-to-r ${group.gradient} rounded-xl flex items-center justify-center text-2xl shadow-lg`}>
               {group.image ? (
-                <img src={group.image} alt="" class="skill-category-image" />
+                <img src={group.image} alt="" class="skill-category-image" width="48" height="48" loading="lazy" />
               ) : (
                 <span class="text-xs font-bold">{group.fallback}</span>
               )}
@@ -108,7 +108,7 @@ const skillGroups = [
               <li class="flex items-center gap-3 rounded-xl border border-transparent px-2 py-2 text-card-foreground transition-colors duration-200 hover:border-border hover:bg-muted/50">
                 <span class="skill-icon" aria-hidden="true">
                   {skill.image ? (
-                    <img src={skill.image} alt="" class="skill-image" />
+                    <img src={skill.image} alt="" class="skill-image" width="36" height="36" loading="lazy" />
                   ) : (
                     skill.name.charAt(0).toUpperCase()
                   )}
