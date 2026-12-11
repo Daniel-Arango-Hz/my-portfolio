@@ -1,50 +1,10 @@
 {
-  "notice": "Muestra de portafolio: todas las cifras, ejecuciones y situaciones descritas aquí son ficticias y se incluyen únicamente para demostrar entregables de QA.",
-  "projects": [
-    {
-      "name": "Eficacia",
-      "area": "Web · gestión de productos y pedidos",
-      "casesExecuted": 24,
-      "defectsFound": 4,
-      "criticalSeverity": "Crítica",
-      "criticalFinding": "Reintentar el pago podía crear un pedido duplicado.",
-      "impact": "Riesgo de doble cobro, inventario inconsistente y reprocesos de soporte."
-    },
-    {
-      "name": "API",
-      "area": "REST · validación de endpoints",
-      "casesExecuted": 18,
-      "defectsFound": 3,
-      "criticalSeverity": "Alta",
-      "criticalFinding": "La API aceptaba cantidades negativas en una actualización.",
-      "impact": "Los registros de inventario podían quedar con valores incorrectos."
-    },
-    {
-      "name": "Track y PROQC",
-      "area": "Móvil · flotas y control de empaquetado",
-      "casesExecuted": 20,
-      "defectsFound": 2,
-      "criticalSeverity": "Alta",
-      "criticalFinding": "La pantalla de seguimiento se bloqueaba sin permiso de ubicación.",
-      "impact": "Un usuario afectado no podía completar el registro de ruta."
-    },
-    {
-      "name": "Automatización",
-      "area": "E2E · Python y Selenium",
-      "casesExecuted": 12,
-      "defectsFound": 1,
-      "criticalSeverity": "Media",
-      "criticalFinding": "El reporte de fallo omitía la captura de pantalla del último paso.",
-      "impact": "El diagnóstico del flujo fallido requería más revisión manual."
-    },
-    {
-      "name": "Copilot + MCP",
-      "area": "Web · flujos E2E asistidos",
-      "casesExecuted": 10,
-      "defectsFound": 1,
-      "criticalSeverity": "Media",
-      "criticalFinding": "Un selector desactualizado podía dejar una validación sin ejecutar.",
-      "impact": "La ejecución podía reportar un flujo como completo sin verificar ese paso."
-    }
-  ]
+  "notice": "Resumen general de experiencia en aseguramiento de calidad y automatización de pruebas.",
+  "summary": {
+    "casesExecuted": 3230,
+    "defectsRegistered": 1450,
+    "criticalDefects": 300,
+    "pythonSeleniumAutomations": 50,
+    "copilotMcpAutomations": 100
+  }
 }

@@ -4,14 +4,14 @@ import test from 'node:test';
 
 const readJson = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
 
-test('QA project results are labeled as fictional and their totals match the project entries', async () => {
+test('QA results expose the general summary totals', async () => {
   const results = await readJson('../src/data/qa-results.json');
 
-  assert.match(results.notice, /fictic/i);
-  assert.equal(results.projects.length, 5);
-  assert.equal(results.projects.reduce((sum, project) => sum + project.casesExecuted, 0), 84);
-  assert.equal(results.projects.reduce((sum, project) => sum + project.defectsFound, 0), 11);
-  assert.ok(results.projects.every((project) => project.criticalFinding && project.impact));
+  assert.equal(results.summary.casesExecuted, 3230);
+  assert.equal(results.summary.defectsRegistered, 1450);
+  assert.equal(results.summary.criticalDefects, 300);
+  assert.equal(results.summary.pythonSeleniumAutomations, 50);
+  assert.equal(results.summary.copilotMcpAutomations, 100);
 });
 
 test('Postman collection is importable v2.1 and includes assertions for each request', async () => {
@@ -29,15 +29,25 @@ test('Postman collection is importable v2.1 and includes assertions for each req
 });
 
 test('downloadable QA examples include a plan, ten cases and three bug reports', async () => {
-  const [plan, cases, bugs] = await Promise.all([
+  const [plan, cases, bugs, excel, planPdf, bugsPdf] = await Promise.all([
     readFile(new URL('../public/qa/test-plan.md', import.meta.url), 'utf8'),
     readFile(new URL('../public/qa/test-cases.csv', import.meta.url), 'utf8'),
     readFile(new URL('../public/qa/bug-reports.md', import.meta.url), 'utf8'),
+    readFile(new URL('../public/qa/test-cases.xlsx', import.meta.url)),
+    readFile(new URL('../public/qa/test-plan.pdf', import.meta.url)),
+    readFile(new URL('../public/qa/bug-reports.pdf', import.meta.url)),
   ]);
-  const caseRows = cases.trim().split('\n').slice(1);
+  const caseLines = cases.trim().split('\n');
+  const caseRows = caseLines.slice(1);
 
   assert.match(plan, /Criterios de salida/);
   assert.equal(caseRows.length, 10);
+  assert.match(caseLines[0], /Test Case ID/);
+  assert.match(caseLines[0], /Description of Test Steps/);
+  assert.match(caseLines[0], /Enlace de la tarea BACK/);
+  assert.equal(excel.subarray(0, 2).toString('hex'), '504b');
+  assert.equal(planPdf.subarray(0, 4).toString('ascii'), '%PDF');
+  assert.equal(bugsPdf.subarray(0, 4).toString('ascii'), '%PDF');
   assert.equal((bugs.match(/^## BUG-\d{3}/gm) ?? []).length, 3);
   assert.match(bugs, /fictic/i);
 });

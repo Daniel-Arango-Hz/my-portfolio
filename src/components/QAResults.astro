@@ -1,13 +1,54 @@
 ---
 import results from '../data/qa-results.json';
+const summary = results.summary;
 
-const totals = results.projects.reduce(
-  (summary, project) => ({
-    cases: summary.cases + project.casesExecuted,
-    defects: summary.defects + project.defectsFound,
-  }),
-  { cases: 0, defects: 0 },
-);
+const previewCases = [
+  {
+    id: 'TC-WEB-001',
+    summary: 'Inicio de sesión con credenciales válidas',
+    expected: 'Se abre el panel del usuario',
+    result: 'Aprobado',
+  },
+  {
+    id: 'TC-WEB-003',
+    summary: 'Evitar pedido duplicado al reintentar pago',
+    expected: 'Un único pedido y un único cobro',
+    result: 'Falla ficticia',
+  },
+  {
+    id: 'TC-API-001',
+    summary: 'Consultar un recurso existente',
+    expected: 'HTTP 200 y respuesta JSON correcta',
+    result: 'Aprobado',
+  },
+];
+
+const bugs = [
+  {
+    id: 'BUG-001',
+    title: 'Reintento de pago genera un pedido duplicado',
+    severity: 'Crítica',
+    steps: ['Iniciar el pago del carrito.', 'Simular una respuesta demorada.', 'Seleccionar reintentar antes de que termine la primera solicitud.'],
+    expected: 'Una sola orden y un solo cobro.',
+    actual: 'Se crean dos órdenes para el mismo carrito.',
+  },
+  {
+    id: 'BUG-002',
+    title: 'La actualización acepta cantidades negativas',
+    severity: 'Alta',
+    steps: ['Enviar quantity: -1 al endpoint de inventario.', 'Consultar el registro del producto.'],
+    expected: 'La solicitud se rechaza y el registro no cambia.',
+    actual: 'La API responde como exitosa y conserva el valor negativo.',
+  },
+  {
+    id: 'BUG-003',
+    title: 'El seguimiento se bloquea sin permiso de ubicación',
+    severity: 'Alta',
+    steps: ['Denegar el permiso de ubicación.', 'Abrir seguimiento e intentar continuar.'],
+    expected: 'Se explica el permiso y se permite continuar o reintentar.',
+    actual: 'La vista deja de responder y no permite completar el registro.',
+  },
+];
 ---
 
 <section id="qa-results" class="qa-section relative overflow-hidden bg-card py-20 transition-colors duration-300">
@@ -17,57 +58,36 @@ const totals = results.projects.reduce(
       <p class="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-cyan-500">Evidencia de trabajo</p>
       <h2 class="gradient-text text-4xl font-bold md:text-5xl">Resultados de QA</h2>
       <p class="mt-5 text-lg leading-relaxed text-muted-foreground">
-        Un resumen cuantificado por proyecto y una muestra descargable de cómo documento el trabajo de calidad.
+        Un resumen general de la experiencia en calidad de software y una muestra descargable de mis entregables.
       </p>
     </header>
 
     <aside class="fictional-notice" role="note">
-      <span class="notice-label">Datos demostrativos</span>
+      <span class="notice-label">Resumen general</span>
       <p>{results.notice}</p>
     </aside>
 
     <div class="summary-grid" aria-label="Resumen de la muestra">
       <article class="summary-card">
-        <span class="summary-value">{totals.cases}</span>
-        <span class="summary-label">casos ejecutados en la muestra</span>
+        <span class="summary-value">{summary.casesExecuted}</span>
+        <span class="summary-label">casos ejecutados</span>
       </article>
       <article class="summary-card">
-        <span class="summary-value">{totals.defects}</span>
-        <span class="summary-label">defectos ficticios registrados</span>
+        <span class="summary-value">{summary.defectsRegistered}</span>
+        <span class="summary-label">defectos registrados</span>
       </article>
       <article class="summary-card critical-summary">
-        <span class="summary-value">Crítica</span>
-        <span class="summary-label">severidad más alta del ejemplo</span>
+        <span class="summary-value">{summary.criticalDefects}</span>
+        <span class="summary-label">defectos críticos</span>
       </article>
-    </div>
-
-    <div class="project-results">
-      {results.projects.map((project) => (
-        <article class="result-card">
-          <div class="result-heading">
-            <div>
-              <p class="result-area">{project.area}</p>
-              <h3>{project.name}</h3>
-            </div>
-            <span class="result-badge">{project.criticalSeverity}</span>
-          </div>
-          <dl class="result-stats">
-            <div>
-              <dt>Casos ejecutados</dt>
-              <dd>{project.casesExecuted}</dd>
-            </div>
-            <div>
-              <dt>Defectos encontrados</dt>
-              <dd>{project.defectsFound}</dd>
-            </div>
-          </dl>
-          <div class="finding">
-            <h4>Hallazgo de mayor severidad</h4>
-            <p>{project.criticalFinding}</p>
-            <p class="impact"><strong>Impacto:</strong> {project.impact}</p>
-          </div>
-        </article>
-      ))}
+      <article class="summary-card">
+        <span class="summary-value">{summary.pythonSeleniumAutomations}</span>
+        <span class="summary-label">E2E · Python y Selenium automatizaciones</span>
+      </article>
+      <article class="summary-card">
+        <span class="summary-value">{summary.copilotMcpAutomations}</span>
+        <span class="summary-label">Web · flujos E2E asistidos Copilot + MCP</span>
+      </article>
     </div>
 
     <div class="deliverables">
@@ -79,30 +99,193 @@ const totals = results.projects.reduce(
         <span>Archivos de ejemplo · datos ficticios</span>
       </div>
       <div class="deliverable-links">
-        <a href="/qa/test-plan.md" download>
+        <button class="deliverable-card" type="button" data-dialog="plan-dialog">
           <span class="file-type">PLAN</span>
           <span><strong>Plan de pruebas</strong><small>Alcance, estrategia y criterios de salida</small></span>
           <span class="download-mark" aria-hidden="true">↓</span>
-        </a>
-        <a href="/qa/test-cases.csv" download>
-          <span class="file-type">CSV</span>
+        </button>
+        <button class="deliverable-card" type="button" data-dialog="cases-dialog">
+          <span class="file-type">XLS</span>
           <span><strong>Casos de prueba</strong><small>10 casos funcionales y de API</small></span>
           <span class="download-mark" aria-hidden="true">↓</span>
-        </a>
-        <a href="/qa/bug-reports.md" download>
+        </button>
+        <button class="deliverable-card" type="button" data-dialog="bugs-dialog">
           <span class="file-type">BUG</span>
           <span><strong>Reportes de bugs</strong><small>3 ejemplos con pasos, severidad e impacto</small></span>
           <span class="download-mark" aria-hidden="true">↓</span>
-        </a>
-        <a href="/qa/postman-collection.json" download>
+        </button>
+        <button class="deliverable-card" type="button" data-dialog="postman-dialog">
           <span class="file-type">JSON</span>
           <span><strong>Colección Postman</strong><small>Importable · incluye validaciones de respuesta</small></span>
           <span class="download-mark" aria-hidden="true">↓</span>
-        </a>
+        </button>
       </div>
     </div>
   </div>
 </section>
+
+<dialog id="plan-dialog" class="qa-dialog" aria-labelledby="plan-dialog-title">
+  <div class="dialog-header">
+    <div class="dialog-title-group">
+      <span class="dialog-icon plan-icon" aria-hidden="true">TP</span>
+      <div>
+        <p class="dialog-kicker">DOCUMENTO · QA-TP-001</p>
+        <h3 id="plan-dialog-title">Plan de pruebas</h3>
+      </div>
+    </div>
+    <button type="button" class="dialog-close" data-close-dialog aria-label="Cerrar plan de pruebas">×</button>
+  </div>
+  <div class="dialog-intro">
+    <span class="demo-badge">Proyecto demostrativo</span>
+    <p>Guía de calidad para una plataforma web de comercio electrónico. Define la estrategia, el alcance, el ambiente y las condiciones para recomendar una liberación.</p>
+  </div>
+  <div class="dialog-columns">
+    <section>
+      <h4>Alcance principal</h4>
+      <ul>
+        <li>Registro, inicio de sesión y recuperación de contraseña.</li>
+        <li>Catálogo, búsqueda, carrito y checkout.</li>
+        <li>Pagos simulados y historial de pedidos.</li>
+        <li>Pruebas funcionales, integración, regresión, UI y compatibilidad.</li>
+      </ul>
+    </section>
+    <section>
+      <h4>Criterios de salida</h4>
+      <ul>
+        <li>Casos priorizados ejecutados y registrados.</li>
+        <li>Sin defectos críticos o altos abiertos sin decisión.</li>
+        <li>Evidencia y pasos reproducibles documentados.</li>
+        <li>Regresión de los flujos afectados completada.</li>
+      </ul>
+    </section>
+  </div>
+  <div class="dialog-actions">
+    <a class="dialog-action primary" href="/qa/test-plan.pdf" download>Descargar PDF</a>
+    <a class="dialog-action" href="/qa/test-plan.md" target="_blank" rel="noopener">Ver documento</a>
+  </div>
+</dialog>
+
+<dialog id="cases-dialog" class="qa-dialog" aria-labelledby="cases-dialog-title">
+  <div class="dialog-header">
+    <div class="dialog-title-group">
+      <span class="dialog-icon cases-icon" aria-hidden="true">TC</span>
+      <div>
+        <p class="dialog-kicker">MATRIZ · 10 CASOS</p>
+        <h3 id="cases-dialog-title">Casos de prueba</h3>
+      </div>
+    </div>
+    <button type="button" class="dialog-close" data-close-dialog aria-label="Cerrar casos de prueba">×</button>
+  </div>
+  <div class="dialog-intro">
+    <span class="demo-badge">Vista previa</span>
+    <p>Ejemplos funcionales, API y móviles con resultado esperado y estado de muestra. La plantilla descargable incluye los 13 campos solicitados.</p>
+  </div>
+  <div class="case-preview">
+    {previewCases.map((item) => (
+      <article class="case-row">
+        <div>
+          <strong>{item.id}</strong>
+          <span>{item.summary}</span>
+        </div>
+        <p><small>Resultado esperado</small>{item.expected}</p>
+        <span class:list={['case-status', item.result !== 'Aprobado' && 'case-status-failed']}>{item.result}</span>
+      </article>
+    ))}
+  </div>
+  <p class="template-note">Plantilla incluida: ID, resumen, pasos, datos, resultado esperado, tipo, importancia, rol, resultado, observaciones, evidencia y enlaces BACK/FRONT.</p>
+  <div class="dialog-actions">
+    <a class="dialog-action primary" href="/qa/test-cases.xlsx" download>Descargar Excel</a>
+      </div>
+</dialog>
+
+<dialog id="bugs-dialog" class="qa-dialog" aria-labelledby="bugs-dialog-title">
+  <div class="dialog-header">
+    <div class="dialog-title-group">
+      <span class="dialog-icon bugs-icon" aria-hidden="true">BUG</span>
+      <div>
+        <p class="dialog-kicker">SEGUIMIENTO · 3 EJEMPLOS</p>
+        <h3 id="bugs-dialog-title">Reportes de defectos</h3>
+      </div>
+    </div>
+    <button type="button" class="dialog-close" data-close-dialog aria-label="Cerrar reportes de defectos">×</button>
+  </div>
+  <div class="dialog-intro">
+    <span class="demo-badge">Datos ficticios</span>
+    <p>Ejemplos de incidencias con severidad, pasos reproducibles y comparación entre el resultado esperado y el actual.</p>
+  </div>
+  <div class="bug-list">
+    {bugs.map((bug) => (
+      <article class="bug-card">
+        <div class="bug-heading">
+          <strong>{bug.id} · {bug.title}</strong>
+          <span class:list={['severity', bug.severity === 'Crítica' ? 'severity-critical' : 'severity-high']}>{bug.severity}</span>
+        </div>
+        <div class="bug-details">
+          <div>
+            <h4>Pasos para reproducir</h4>
+            <ol>{bug.steps.map((step) => <li>{step}</li>)}</ol>
+          </div>
+          <div>
+            <h4>Resultado esperado</h4>
+            <p>{bug.expected}</p>
+            <h4>Resultado actual</h4>
+            <p>{bug.actual}</p>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+  <div class="dialog-actions">
+    <a class="dialog-action primary" href="/qa/bug-reports.pdf" download>Descargar PDF</a>
+  </div>
+</dialog>
+
+<dialog id="postman-dialog" class="qa-dialog" aria-labelledby="postman-dialog-title">
+  <div class="dialog-header">
+    <div class="dialog-title-group">
+      <span class="dialog-icon api-icon" aria-hidden="true">{ }</span>
+      <div>
+        <p class="dialog-kicker">COLECCIÓN · POSTMAN</p>
+        <h3 id="postman-dialog-title">Pruebas de API</h3>
+      </div>
+    </div>
+    <button type="button" class="dialog-close" data-close-dialog aria-label="Cerrar colección Postman">×</button>
+  </div>
+  <div class="dialog-intro">
+    <span class="demo-badge">Entorno seguro de demo</span>
+    <p>Solicitudes contra JSONPlaceholder para comprobar códigos HTTP y estructuras JSON. Las operaciones usan datos sintéticos y no modifican servicios reales.</p>
+  </div>
+  <ul class="api-tests">
+    <li><span class="http-method get-method">GET</span><span>Consultar recurso existente <small>Validar HTTP 200 y estructura JSON</small></span><strong class="http-code">200</strong></li>
+    <li><span class="http-method get-method">GET</span><span>Consultar recurso inexistente <small>Validar HTTP 404 y respuesta vacía</small></span><strong class="http-code">404</strong></li>
+    <li><span class="http-method post-method">POST</span><span>Crear recurso sintético <small>Validar HTTP 201 y campos enviados</small></span><strong class="http-code">201</strong></li>
+  </ul>
+  <div class="dialog-actions">
+    <a class="dialog-action primary" href="/qa/postman-collection.json" download>Descargar JSON</a>
+    <a class="dialog-action" href="/qa/postman-collection.json" target="_blank" rel="noopener">Ver documentación</a>
+  </div>
+</dialog>
+
+<script>
+  document.querySelectorAll('[data-dialog]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const dialog = document.getElementById(button.dataset.dialog);
+      if (dialog instanceof HTMLDialogElement) dialog.showModal();
+    });
+  });
+
+  document.querySelectorAll('[data-close-dialog]').forEach((button) => {
+    button.addEventListener('click', () => {
+      button.closest('dialog')?.close();
+    });
+  });
+
+  document.querySelectorAll('.qa-dialog').forEach((dialog) => {
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  });
+</script>
 
 <style>
   .qa-section {
@@ -140,10 +323,10 @@ const totals = results.projects.reduce(
   }
 
   .summary-grid {
-    max-width: 900px;
+    max-width: 1100px;
     margin: 0 auto 40px;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 14px;
   }
 
@@ -184,24 +367,12 @@ const totals = results.projects.reduce(
     font-size: 0.88rem;
   }
 
-  .project-results {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-  }
-
-  .result-card,
   .deliverables {
     border: 1px solid rgb(var(--border));
     border-radius: 20px;
     background: rgb(var(--card));
   }
 
-  .result-card {
-    padding: 25px;
-  }
-
-  .result-heading,
   .deliverables-heading {
     display: flex;
     align-items: flex-start;
@@ -209,82 +380,11 @@ const totals = results.projects.reduce(
     gap: 16px;
   }
 
-  .result-area {
-    color: rgb(var(--muted-foreground));
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-
-  .result-heading h3,
   .deliverables-heading h3 {
     margin-top: 5px;
     color: rgb(var(--card-foreground));
     font-size: 1.45rem;
     font-weight: 700;
-  }
-
-  .result-badge {
-    flex-shrink: 0;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: rgba(245, 158, 11, 0.14);
-    color: #92400e;
-    font-size: 0.76rem;
-    font-weight: 800;
-  }
-
-  [data-theme="dark"] .result-badge {
-    color: #fcd34d;
-  }
-
-  .result-stats {
-    margin: 21px 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .result-stats div {
-    padding: 12px 14px;
-    border-radius: 12px;
-    background: rgb(var(--muted));
-  }
-
-  .result-stats dt {
-    color: rgb(var(--muted-foreground));
-    font-size: 0.78rem;
-  }
-
-  .result-stats dd {
-    margin-top: 3px;
-    color: rgb(var(--card-foreground));
-    font-size: 1.35rem;
-    font-weight: 800;
-  }
-
-  .finding {
-    padding-top: 17px;
-    border-top: 1px solid rgb(var(--border));
-    color: rgb(var(--card-foreground));
-    line-height: 1.55;
-  }
-
-  .finding h4 {
-    margin-bottom: 5px;
-    color: #0e7490;
-    font-size: 0.85rem;
-  }
-
-  [data-theme="dark"] .finding h4 {
-    color: #7dd3fc;
-  }
-
-  .finding .impact {
-    margin-top: 8px;
-    color: rgb(var(--muted-foreground));
-    font-size: 0.9rem;
   }
 
   .deliverables {
@@ -308,7 +408,8 @@ const totals = results.projects.reduce(
     gap: 12px;
   }
 
-  .deliverable-links a {
+  .deliverable-card {
+    width: 100%;
     min-width: 0;
     padding: 14px;
     display: flex;
@@ -316,11 +417,15 @@ const totals = results.projects.reduce(
     gap: 12px;
     border: 1px solid rgb(var(--border));
     border-radius: 14px;
+    background: transparent;
+    text-align: left;
     color: rgb(var(--card-foreground));
+    cursor: pointer;
+    font-family: inherit;
     transition: border-color 0.2s ease, transform 0.2s ease;
   }
 
-  .deliverable-links a:hover {
+  .deliverable-card:hover {
     transform: translateY(-2px);
     border-color: #38bdf8;
   }
@@ -365,10 +470,473 @@ const totals = results.projects.reduce(
     font-size: 1.35rem;
   }
 
+  .qa-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(760px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    padding: 0;
+    overflow: auto;
+    border: 1px solid rgb(var(--border));
+    border-radius: 24px;
+    background: rgb(var(--card));
+    color: rgb(var(--card-foreground));
+    box-shadow: 0 32px 100px rgba(15, 23, 42, 0.42);
+    scrollbar-color: rgb(var(--muted-foreground)) transparent;
+  }
+
+  .qa-dialog[open] {
+    animation: dialog-enter 220ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+
+  @keyframes dialog-enter {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .qa-dialog::backdrop {
+    background: rgba(2, 6, 23, 0.76);
+    backdrop-filter: blur(8px);
+  }
+
+  .dialog-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 24px 26px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid rgb(var(--border));
+    background:
+      radial-gradient(ellipse at 0% 0%, rgba(34, 211, 238, 0.14), transparent 60%),
+      rgb(var(--card));
+  }
+
+  .dialog-title-group {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .dialog-icon {
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(14, 116, 144, 0.2);
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(34, 211, 238, 0.2), rgba(59, 130, 246, 0.1));
+    color: #0e7490;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+  }
+
+  [data-theme="dark"] .dialog-icon {
+    color: #7dd3fc;
+  }
+
+  .bugs-icon {
+    font-size: 0.65rem;
+  }
+
+  .api-icon {
+    font-size: 1rem;
+  }
+
+  .dialog-kicker,
+  .result-area {
+    color: #0e7490;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  [data-theme="dark"] .dialog-kicker,
+  [data-theme="dark"] .result-area {
+    color: #7dd3fc;
+  }
+
+  .dialog-header h3 {
+    margin-top: 5px;
+    color: rgb(var(--card-foreground));
+    font-size: clamp(1.25rem, 3vw, 1.6rem);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .dialog-close {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgb(var(--border));
+    border-radius: 12px;
+    background: rgb(var(--muted));
+    color: rgb(var(--foreground));
+    cursor: pointer;
+    font-size: 1.5rem;
+    line-height: 1;
+    transition: background 160ms ease, transform 160ms ease;
+  }
+
+  .dialog-close:hover {
+    transform: rotate(90deg);
+    background: rgba(239, 68, 68, 0.12);
+  }
+
+  .dialog-intro,
+  .dialog-columns,
+  .case-preview,
+  .template-note,
+  .bug-list,
+  .api-tests,
+  .dialog-actions {
+    margin-right: 26px;
+    margin-left: 26px;
+  }
+
+  .dialog-intro {
+    margin-top: 22px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    border: 1px solid rgba(14, 116, 144, 0.18);
+    border-radius: 16px;
+    background: linear-gradient(110deg, rgba(34, 211, 238, 0.09), rgba(59, 130, 246, 0.04));
+    color: rgb(var(--muted-foreground));
+    line-height: 1.55;
+  }
+
+  .demo-badge {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: rgba(14, 116, 144, 0.12);
+    color: #0e7490;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  [data-theme="dark"] .demo-badge {
+    color: #7dd3fc;
+  }
+
+  .dialog-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 20px;
+    margin-bottom: 0;
+  }
+
+  .dialog-columns section,
+  .case-row,
+  .bug-card {
+    border: 1px solid rgb(var(--border));
+    border-radius: 14px;
+  }
+
+  .dialog-columns section {
+    padding: 16px;
+    background: rgb(var(--background));
+  }
+
+  .dialog-columns h4,
+  .bug-card h4 {
+    color: #0e7490;
+  }
+
+  [data-theme="dark"] .dialog-columns h4,
+  [data-theme="dark"] .bug-card h4 {
+    color: #7dd3fc;
+  }
+
+  .dialog-columns ul {
+    margin: 10px 0 0;
+    padding-left: 18px;
+    color: rgb(var(--muted-foreground));
+  }
+
+  .dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+    margin-bottom: 26px;
+    padding-top: 18px;
+    border-top: 1px solid rgb(var(--border));
+  }
+
+  .dialog-action {
+    padding: 10px 15px;
+    border: 1px solid rgb(var(--border));
+    border-radius: 10px;
+    color: rgb(var(--card-foreground));
+    font-size: 0.88rem;
+    font-weight: 700;
+    transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  }
+
+  .dialog-action:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(14, 116, 144, 0.16);
+  }
+
+  .dialog-action.primary {
+    border-color: #0e7490;
+    background: #0e7490;
+    color: white;
+  }
+
+  .case-preview,
+  .bug-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .case-row {
+    padding: 13px;
+    display: grid;
+    grid-template-columns: minmax(180px, 1.4fr) minmax(180px, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    background: rgb(var(--background));
+    transition: border-color 160ms ease, transform 160ms ease;
+  }
+
+  .case-row:hover,
+  .bug-card:hover {
+    transform: translateY(-1px);
+    border-color: rgba(14, 116, 144, 0.45);
+  }
+
+  .case-row strong,
+  .case-row span,
+  .case-row p {
+    display: block;
+  }
+
+  .case-row strong {
+    color: #0e7490;
+  }
+
+  .case-row p,
+  .case-row small {
+    color: rgb(var(--muted-foreground));
+  }
+
+  .case-row small {
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .case-status,
+  .severity {
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.12);
+    color: #15803d;
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+
+  .case-status-failed {
+    background: rgba(239, 68, 68, 0.12);
+    color: #b91c1c;
+  }
+
+  .template-note {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-left: 3px solid #0e7490;
+    border-radius: 0 10px 10px 0;
+    background: rgb(var(--background));
+    color: rgb(var(--muted-foreground));
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+
+  .bug-card {
+    padding: 16px;
+    background: rgb(var(--background));
+    transition: border-color 160ms ease, transform 160ms ease;
+  }
+
+  .bug-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .severity-critical {
+    background: rgba(239, 68, 68, 0.12);
+    color: #b91c1c;
+  }
+
+  .severity-high {
+    background: rgba(245, 158, 11, 0.14);
+    color: #92400e;
+  }
+
+  .bug-details {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .bug-details ol {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    color: rgb(var(--muted-foreground));
+  }
+
+  .bug-details h4 {
+    margin-top: 8px;
+  }
+
+  .bug-details p {
+    color: rgb(var(--muted-foreground));
+    line-height: 1.5;
+  }
+
+  .api-tests {
+    margin-top: 16px;
+    margin-bottom: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+    list-style: none;
+  }
+
+  .api-tests li {
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 48px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid rgb(var(--border));
+    border-radius: 10px;
+    background: rgb(var(--background));
+  }
+
+  .http-method {
+    padding: 5px 7px;
+    border-radius: 7px;
+    text-align: center;
+    font-size: 0.67rem;
+    font-weight: 900;
+  }
+
+  .get-method {
+    background: rgba(34, 197, 94, 0.12);
+    color: #15803d;
+  }
+
+  .post-method {
+    background: rgba(59, 130, 246, 0.12);
+    color: #1d4ed8;
+  }
+
+  [data-theme="dark"] .get-method {
+    color: #86efac;
+  }
+
+  [data-theme="dark"] .post-method {
+    color: #93c5fd;
+  }
+
+  .api-tests li small {
+    display: block;
+    margin-top: 3px;
+    color: rgb(var(--muted-foreground));
+    font-size: 0.75rem;
+  }
+
+  .http-code {
+    color: rgb(var(--muted-foreground));
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+  }
+
+  .qa-dialog :focus-visible {
+    outline: 3px solid #38bdf8;
+    outline-offset: 3px;
+  }
+
+  .api-tests strong {
+    margin-right: 0;
+  }
+
   @media (max-width: 700px) {
-    .project-results,
     .deliverable-links {
       grid-template-columns: 1fr;
+    }
+
+    .summary-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dialog-columns,
+    .bug-details {
+      grid-template-columns: 1fr;
+    }
+
+    .dialog-header {
+      padding: 20px 18px 16px;
+    }
+
+    .dialog-intro,
+    .dialog-columns,
+    .case-preview,
+    .template-note,
+    .bug-list,
+    .api-tests,
+    .dialog-actions {
+      margin-right: 18px;
+      margin-left: 18px;
+    }
+
+    .dialog-intro {
+      flex-direction: column;
+      margin-top: 18px;
+    }
+
+    .case-row {
+      grid-template-columns: 1fr;
+    }
+
+    .case-status {
+      justify-self: start;
+    }
+
+    .dialog-actions {
+      justify-content: stretch;
+    }
+
+    .dialog-actions .dialog-action {
+      flex: 1 1 150px;
+      text-align: center;
     }
   }
 
@@ -385,14 +953,50 @@ const totals = results.projects.reduce(
       min-height: 100px;
     }
 
-    .result-card,
     .deliverables {
       padding: 20px;
+    }
+
+    .qa-dialog {
+      width: calc(100vw - 20px);
+      max-height: calc(100vh - 24px);
+      border-radius: 18px;
+    }
+
+    .dialog-title-group {
+      gap: 10px;
+    }
+
+    .dialog-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+    }
+
+    .api-tests li {
+      grid-template-columns: 44px 1fr;
+    }
+
+    .http-code {
+      grid-column: 2;
     }
 
     .deliverables-heading {
       align-items: flex-start;
       flex-direction: column;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .qa-dialog[open] {
+      animation: none;
+    }
+
+    .dialog-action,
+    .dialog-close,
+    .case-row,
+    .bug-card {
+      transition: none;
     }
   }
 </style>
