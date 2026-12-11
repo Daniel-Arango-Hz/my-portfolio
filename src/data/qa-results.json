@@ -1,5 +1,6 @@
 {
-  "notice": "Resumen general de experiencia en aseguramiento de calidad y automatización de pruebas.",
+  "notice": "Cifras acumuladas entre mayo de 2024 y diciembre de 2026 en Useit Web. Como parte del equipo de QA, ejecuté personalmente los casos y registré los defectos en proyectos como Eficacia, Track, PROQC y otros.",
+  "countingNote": "El conteo de defectos incluye reportes de regresión y casos registrados en distintos entornos o plataformas; un mismo problema puede generar más de un registro. Por eso, los defectos registrados no equivalen a defectos únicos por caso ejecutado.",
   "summary": {
     "casesExecuted": 3230,
     "defectsRegistered": 1450,

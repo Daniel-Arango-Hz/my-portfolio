@@ -12,6 +12,10 @@ test('QA results expose the general summary totals', async () => {
   assert.equal(results.summary.criticalDefects, 300);
   assert.equal(results.summary.pythonSeleniumAutomations, 50);
   assert.equal(results.summary.copilotMcpAutomations, 100);
+  assert.match(results.notice, /ejecuté personalmente los casos y registré los defectos/);
+  assert.match(results.notice, /Eficacia, Track, PROQC/);
+  assert.match(results.countingNote, /distintos entornos o plataformas/);
+  assert.match(results.countingNote, /no equivalen a defectos únicos por caso ejecutado/);
 });
 
 test('Postman collection is importable v2.1 and includes assertions for each request', async () => {

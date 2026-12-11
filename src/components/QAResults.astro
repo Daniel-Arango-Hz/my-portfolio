@@ -58,12 +58,12 @@ const bugs = [
       <p class="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-cyan-500">Evidencia de trabajo</p>
       <h2 class="gradient-text text-4xl font-bold md:text-5xl">Resultados de QA</h2>
       <p class="mt-5 text-lg leading-relaxed text-muted-foreground">
-        Un resumen general de la experiencia en calidad de software y una muestra descargable de mis entregables.
+        Experiencia en calidad de software, automatización E2E y validación de flujos en distintos proyectos.
       </p>
     </header>
 
     <aside class="fictional-notice" role="note">
-      <span class="notice-label">Resumen general</span>
+      <span class="notice-label">Experiencia personal</span>
       <p>{results.notice}</p>
     </aside>
 
@@ -89,6 +89,7 @@ const bugs = [
         <span class="summary-label">Web · flujos E2E asistidos Copilot + MCP</span>
       </article>
     </div>
+    <p class="counting-note" role="note">{results.countingNote}</p>
 
     <div class="deliverables">
       <div class="deliverables-heading">
@@ -365,6 +366,18 @@ const bugs = [
   .summary-label {
     color: rgb(var(--muted-foreground));
     font-size: 0.88rem;
+  }
+
+  .counting-note {
+    max-width: 1100px;
+    margin: -20px auto 40px;
+    padding: 14px 18px;
+    border-left: 3px solid #0e7490;
+    border-radius: 0 12px 12px 0;
+    background: rgb(var(--muted));
+    color: rgb(var(--muted-foreground));
+    font-size: 0.9rem;
+    line-height: 1.6;
   }
 
   .deliverables {
