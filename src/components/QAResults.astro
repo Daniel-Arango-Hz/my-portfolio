@@ -1,0 +1,398 @@
+---
+import results from '../data/qa-results.json';
+
+const totals = results.projects.reduce(
+  (summary, project) => ({
+    cases: summary.cases + project.casesExecuted,
+    defects: summary.defects + project.defectsFound,
+  }),
+  { cases: 0, defects: 0 },
+);
+---
+
+<section id="qa-results" class="qa-section relative overflow-hidden bg-card py-20 transition-colors duration-300">
+  <div class="absolute inset-0 bg-grid opacity-10"></div>
+  <div class="relative mx-auto max-w-7xl px-4">
+    <header class="mx-auto mb-12 max-w-3xl text-center">
+      <p class="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-cyan-500">Evidencia de trabajo</p>
+      <h2 class="gradient-text text-4xl font-bold md:text-5xl">Resultados de QA</h2>
+      <p class="mt-5 text-lg leading-relaxed text-muted-foreground">
+        Un resumen cuantificado por proyecto y una muestra descargable de cómo documento el trabajo de calidad.
+      </p>
+    </header>
+
+    <aside class="fictional-notice" role="note">
+      <span class="notice-label">Datos demostrativos</span>
+      <p>{results.notice}</p>
+    </aside>
+
+    <div class="summary-grid" aria-label="Resumen de la muestra">
+      <article class="summary-card">
+        <span class="summary-value">{totals.cases}</span>
+        <span class="summary-label">casos ejecutados en la muestra</span>
+      </article>
+      <article class="summary-card">
+        <span class="summary-value">{totals.defects}</span>
+        <span class="summary-label">defectos ficticios registrados</span>
+      </article>
+      <article class="summary-card critical-summary">
+        <span class="summary-value">Crítica</span>
+        <span class="summary-label">severidad más alta del ejemplo</span>
+      </article>
+    </div>
+
+    <div class="project-results">
+      {results.projects.map((project) => (
+        <article class="result-card">
+          <div class="result-heading">
+            <div>
+              <p class="result-area">{project.area}</p>
+              <h3>{project.name}</h3>
+            </div>
+            <span class="result-badge">{project.criticalSeverity}</span>
+          </div>
+          <dl class="result-stats">
+            <div>
+              <dt>Casos ejecutados</dt>
+              <dd>{project.casesExecuted}</dd>
+            </div>
+            <div>
+              <dt>Defectos encontrados</dt>
+              <dd>{project.defectsFound}</dd>
+            </div>
+          </dl>
+          <div class="finding">
+            <h4>Hallazgo de mayor severidad</h4>
+            <p>{project.criticalFinding}</p>
+            <p class="impact"><strong>Impacto:</strong> {project.impact}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="deliverables">
+      <div class="deliverables-heading">
+        <div>
+          <p class="result-area">Para revisar o importar</p>
+          <h3>Entregables de QA</h3>
+        </div>
+        <span>Archivos de ejemplo · datos ficticios</span>
+      </div>
+      <div class="deliverable-links">
+        <a href="/qa/test-plan.md" download>
+          <span class="file-type">PLAN</span>
+          <span><strong>Plan de pruebas</strong><small>Alcance, estrategia y criterios de salida</small></span>
+          <span class="download-mark" aria-hidden="true">↓</span>
+        </a>
+        <a href="/qa/test-cases.csv" download>
+          <span class="file-type">CSV</span>
+          <span><strong>Casos de prueba</strong><small>10 casos funcionales y de API</small></span>
+          <span class="download-mark" aria-hidden="true">↓</span>
+        </a>
+        <a href="/qa/bug-reports.md" download>
+          <span class="file-type">BUG</span>
+          <span><strong>Reportes de bugs</strong><small>3 ejemplos con pasos, severidad e impacto</small></span>
+          <span class="download-mark" aria-hidden="true">↓</span>
+        </a>
+        <a href="/qa/postman-collection.json" download>
+          <span class="file-type">JSON</span>
+          <span><strong>Colección Postman</strong><small>Importable · incluye validaciones de respuesta</small></span>
+          <span class="download-mark" aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .qa-section {
+    background-color: rgb(var(--background));
+  }
+
+  .fictional-notice {
+    max-width: 900px;
+    margin: 0 auto 28px;
+    padding: 18px 22px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    border: 1px solid rgba(14, 116, 144, 0.24);
+    border-radius: 16px;
+    background: rgba(14, 116, 144, 0.07);
+    color: rgb(var(--card-foreground));
+    line-height: 1.6;
+  }
+
+  .notice-label {
+    flex-shrink: 0;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(14, 116, 144, 0.12);
+    color: #0e7490;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  [data-theme="dark"] .notice-label {
+    color: #7dd3fc;
+  }
+
+  .summary-grid {
+    max-width: 900px;
+    margin: 0 auto 40px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .summary-card {
+    min-height: 126px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    border: 1px solid rgb(var(--border));
+    border-radius: 18px;
+    background: rgb(var(--card));
+  }
+
+  .summary-value {
+    color: #0e7490;
+    font-size: clamp(1.7rem, 3vw, 2.4rem);
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  [data-theme="dark"] .summary-value {
+    color: #38bdf8;
+  }
+
+  .critical-summary .summary-value {
+    color: #b45309;
+    font-size: 1.7rem;
+  }
+
+  [data-theme="dark"] .critical-summary .summary-value {
+    color: #fbbf24;
+  }
+
+  .summary-label {
+    color: rgb(var(--muted-foreground));
+    font-size: 0.88rem;
+  }
+
+  .project-results {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .result-card,
+  .deliverables {
+    border: 1px solid rgb(var(--border));
+    border-radius: 20px;
+    background: rgb(var(--card));
+  }
+
+  .result-card {
+    padding: 25px;
+  }
+
+  .result-heading,
+  .deliverables-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .result-area {
+    color: rgb(var(--muted-foreground));
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .result-heading h3,
+  .deliverables-heading h3 {
+    margin-top: 5px;
+    color: rgb(var(--card-foreground));
+    font-size: 1.45rem;
+    font-weight: 700;
+  }
+
+  .result-badge {
+    flex-shrink: 0;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.14);
+    color: #92400e;
+    font-size: 0.76rem;
+    font-weight: 800;
+  }
+
+  [data-theme="dark"] .result-badge {
+    color: #fcd34d;
+  }
+
+  .result-stats {
+    margin: 21px 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .result-stats div {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgb(var(--muted));
+  }
+
+  .result-stats dt {
+    color: rgb(var(--muted-foreground));
+    font-size: 0.78rem;
+  }
+
+  .result-stats dd {
+    margin-top: 3px;
+    color: rgb(var(--card-foreground));
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+
+  .finding {
+    padding-top: 17px;
+    border-top: 1px solid rgb(var(--border));
+    color: rgb(var(--card-foreground));
+    line-height: 1.55;
+  }
+
+  .finding h4 {
+    margin-bottom: 5px;
+    color: #0e7490;
+    font-size: 0.85rem;
+  }
+
+  [data-theme="dark"] .finding h4 {
+    color: #7dd3fc;
+  }
+
+  .finding .impact {
+    margin-top: 8px;
+    color: rgb(var(--muted-foreground));
+    font-size: 0.9rem;
+  }
+
+  .deliverables {
+    margin-top: 32px;
+    padding: 28px;
+  }
+
+  .deliverables-heading {
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .deliverables-heading > span {
+    color: rgb(var(--muted-foreground));
+    font-size: 0.85rem;
+  }
+
+  .deliverable-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .deliverable-links a {
+    min-width: 0;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid rgb(var(--border));
+    border-radius: 14px;
+    color: rgb(var(--card-foreground));
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .deliverable-links a:hover {
+    transform: translateY(-2px);
+    border-color: #38bdf8;
+  }
+
+  .file-type {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: rgba(56, 189, 248, 0.1);
+    color: #0e7490;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 800;
+  }
+
+  [data-theme="dark"] .file-type {
+    color: #7dd3fc;
+  }
+
+  .deliverable-links strong,
+  .deliverable-links small {
+    display: block;
+  }
+
+  .deliverable-links strong {
+    font-size: 0.95rem;
+  }
+
+  .deliverable-links small {
+    margin-top: 3px;
+    color: rgb(var(--muted-foreground));
+    font-size: 0.77rem;
+    line-height: 1.4;
+  }
+
+  .download-mark {
+    margin-left: auto;
+    color: #0e7490;
+    font-size: 1.35rem;
+  }
+
+  @media (max-width: 700px) {
+    .project-results,
+    .deliverable-links {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .fictional-notice {
+      flex-direction: column;
+    }
+
+    .summary-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .summary-card {
+      min-height: 100px;
+    }
+
+    .result-card,
+    .deliverables {
+      padding: 20px;
+    }
+
+    .deliverables-heading {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+</style>

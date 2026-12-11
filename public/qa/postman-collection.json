@@ -1,0 +1,112 @@
+{
+  "info": {
+    "_postman_id": "5b2c4453-4059-4bf4-8e9b-0f943ffad515",
+    "name": "QA Portfolio — API demo (ficticia)",
+    "description": "Colección de demostración para JSONPlaceholder. No valida APIs reales de los proyectos del portafolio ni usa datos privados. Las solicitudes POST de JSONPlaceholder son simuladas y no persisten.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET — consultar recurso existente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://jsonplaceholder.typicode.com/posts/1",
+          "protocol": "https",
+          "host": ["jsonplaceholder", "typicode", "com"],
+          "path": ["posts", "1"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('El JSON contiene el recurso solicitado', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body).to.have.property('id', 1);",
+              "  pm.expect(body.title).to.be.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET — recurso inexistente",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://jsonplaceholder.typicode.com/posts/999999",
+          "protocol": "https",
+          "host": ["jsonplaceholder", "typicode", "com"],
+          "path": ["posts", "999999"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde HTTP 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('No devuelve un recurso existente', function () {",
+              "  pm.expect(pm.response.text()).to.be.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST — crear recurso sintético",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"QA demo\",\n  \"body\": \"Contenido sintético para una prueba de API\",\n  \"userId\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://jsonplaceholder.typicode.com/posts",
+          "protocol": "https",
+          "host": ["jsonplaceholder", "typicode", "com"],
+          "path": ["posts"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde HTTP 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('La respuesta refleja los campos enviados', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body).to.include({ title: 'QA demo', userId: 1 });",
+              "  pm.expect(body).to.have.property('id');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+ID,Proyecto,Escenario,Precondiciones,Pasos,Resultado esperado,Resultado de muestra,Prioridad
+TC-WEB-001,Eficacia,Inicio de sesión con credenciales válidas,Usuario sintético activo,"Ingresar usuario y clave; seleccionar Iniciar sesión",Se abre el panel del usuario,Aprobado,Alta
+TC-WEB-002,Eficacia,Rechazar campos obligatorios vacíos,Formulario de acceso disponible,"Dejar usuario y clave vacíos; enviar",Se muestran mensajes de validación sin enviar la solicitud,Aprobado,Media
+TC-WEB-003,Eficacia,Evitar pedido duplicado al reintentar pago,Carrito sintético y pago simulado,"Enviar el pago; simular demora; reintentar",Se registra un único pedido y el pago no se duplica,Falla ficticia; asociada a BUG-001,Crítica
+TC-WEB-004,Eficacia,Validar disponibilidad antes de confirmar pedido,Producto sintético sin inventario,"Abrir producto agotado; intentar agregarlo al pedido",El sistema impide agregar unidades no disponibles,Aprobado,Alta
+TC-API-001,API,Consultar un recurso existente,Servicio de demostración disponible,"GET /posts/1",HTTP 200 y respuesta JSON con id igual a 1,Aprobado,Alta
+TC-API-002,API,Consultar un recurso inexistente,Servicio de demostración disponible,"GET /posts/999999",HTTP 404 sin contenido de recurso válido,Aprobado,Media
+TC-API-003,API,Crear un recurso con campos válidos,Servicio de demostración disponible,"POST /posts con title, body y userId",HTTP 201 y respuesta con campos enviados,Aprobado,Media
+TC-API-004,API,Rechazar cantidad negativa en actualización,Datos sintéticos de inventario,"Enviar cantidad -1 al endpoint de actualización",La API rechaza el valor y mantiene el inventario,Falla ficticia; asociada a BUG-002,Alta
+TC-MOB-001,Track y PROQC,Continuar sin permiso de ubicación,Aplicación móvil de ejemplo instalada,"Denegar permiso de ubicación; abrir seguimiento",Se muestra una alternativa y la app continúa respondiendo,Falla ficticia; asociada a BUG-003,Alta
+TC-MOB-002,Track y PROQC,Recuperar seguimiento al restaurar permiso,Aplicación móvil de ejemplo instalada,"Conceder ubicación desde ajustes; volver a la app",El seguimiento se habilita sin reiniciar la sesión,Aprobado,Media

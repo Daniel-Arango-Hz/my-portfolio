@@ -48,6 +48,13 @@ En el directorio raíz puedes ejecutar:
 - `npm run dev` — Inicia el servidor de desarrollo en modo local.
 - `npm run build` — Genera el sitio para producción.
 - `npm run preview` — Previsualiza el sitio de producción localmente.
+- `npm test` — Valida los datos y entregables de QA con el test runner integrado de Node.js.
+
+## 🧪 Muestra de entregables QA
+
+La sección **Resultados QA** incluye métricas por proyecto y descargas de un plan de pruebas, casos CSV, reportes de defectos y una colección Postman. Las cifras, ejecuciones y situaciones son **datos ficticios de demostración**, no resultados reales.
+
+El workflow de GitHub Actions ejecuta `npm test` y `npm run build` en cada pull request y en los cambios a `main`.
 
 ## 🐳 Uso con Docker
 
